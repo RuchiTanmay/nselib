@@ -446,7 +446,7 @@ def bhav_copy_sme(trade_date: str):
 
 def equity_list():
     """
-    get list of all equity available to trade in NSE
+    get list of all equity available to trade in NSE, including ISIN when supplied
     :return: pandas data frame
         Example:
             from nselib import capital_market
@@ -462,8 +462,12 @@ def equity_list():
         data_df = pd.read_csv(BytesIO(file_chk.content))
     except Exception as e:
         raise FileNotFoundError(f' Equity List not found :: NSE error : {e}')
-    data_df = data_df[['SYMBOL', 'NAME OF COMPANY', ' SERIES', ' DATE OF LISTING', ' FACE VALUE']]
-    return data_df
+    # Keep the existing column names and order for callers that use positional indexing.
+    columns = ['SYMBOL', 'NAME OF COMPANY', ' SERIES', ' DATE OF LISTING', ' FACE VALUE']
+    data_df = data_df.rename(columns={' ISIN NUMBER': 'ISIN', 'ISIN NUMBER': 'ISIN'})
+    if 'ISIN' in data_df.columns:
+        columns.append('ISIN')
+    return data_df[columns]
 
 
 def fno_equity_list():
