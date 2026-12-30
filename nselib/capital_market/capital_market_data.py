@@ -422,6 +422,12 @@ def bhav_copy_indices(trade_date: str):
     return bhav_df
 
 
+def _sme_bhavcopy_date(trade_date: datetime) -> str:
+    # NSE circular NSE/CMTR/70563: four-digit years from 13 October 2025.
+    date_format = ddmmyyyy if trade_date >= datetime(2025, 10, 13) else ddmmyy
+    return trade_date.strftime(date_format)
+
+
 def bhav_copy_sme(trade_date: str):
     """
     get the NSE bhav copy for SME data as per the traded date
@@ -433,7 +439,7 @@ def bhav_copy_sme(trade_date: str):
     """
     logger.debug(f"Fetching data for bhav_copy_sme")
     trade_date = datetime.strptime(trade_date, dd_mm_yyyy)
-    use_date = trade_date.strftime(ddmmyy)
+    use_date = _sme_bhavcopy_date(trade_date)
     url = f'https://nsearchives.nseindia.com/archives/sme/bhavcopy/sme{use_date}.csv'
     request_bhav = nse_urlfetch(url)
     if request_bhav.status_code == 200:
@@ -889,7 +895,7 @@ def sme_bhav_copy(trade_date: str):
     """
     logger.debug(f"Fetching data for sme_bhav_copy")
     trade_date = datetime.strptime(trade_date, dd_mm_yyyy)
-    use_date = trade_date.strftime(ddmmyy)
+    use_date = _sme_bhavcopy_date(trade_date)
     url = f'https://nsearchives.nseindia.com/archives/sme/bhavcopy/sme{use_date}.csv'
     request_bhav = nse_urlfetch(url)
     if request_bhav.status_code == 200:
